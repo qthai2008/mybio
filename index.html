@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>My Bio</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,Helvetica,sans-serif;}
+body{height:100vh;overflow:hidden;color:white;background:black;}
+
+/* ===== VIDEO BACKGROUND ===== */
+video{
+  position:fixed;inset:0;
+  width:100%;height:100%;
+  object-fit:cover;
+  z-index:-2;
+}
+.overlay{
+  position:fixed;inset:0;
+  background:rgba(0,0,0,.6);
+  backdrop-filter:blur(3px);
+  z-index:-1;
+}
+
+/* ===== INTRO ===== */
+#intro{
+  position:fixed;inset:0;
+  background:black;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  z-index:10;
+  cursor:pointer;
+}
+#intro h1{
+  color:white;
+  font-weight:400;
+  letter-spacing:3px;
+  opacity:.8;
+  animation:pulse 2s infinite;
+}
+@keyframes pulse{
+  0%{opacity:.3}50%{opacity:1}100%{opacity:.3}
+}
+
+/* ===== MAIN ===== */
+.container{
+  height:100%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.card{
+  background:rgba(0,0,0,.55);
+  padding:30px 50px;
+  border-radius:18px;
+  text-align:center;
+  box-shadow:
+   0 0 20px rgba(168,85,247,.6),
+   0 0 60px rgba(168,85,247,.3);
+  transition:.1s;
+  width:360px;
+}
+.avatar{
+  width:110px;height:110px;
+  border-radius:50%;
+  border:3px solid #a855f7;
+  box-shadow:0 0 25px #a855f7;
+  object-fit:cover;
+}
+h1{margin:12px 0;font-weight:500;letter-spacing:1px;}
+.social a{
+  color:white;
+  margin:0 12px;
+  font-size:26px;
+  transition:.3s;
+}
+.social a:hover{color:#a855f7;text-shadow:0 0 10px #a855f7}
+
+/* ===== MUSIC ===== */
+.music-box{
+  margin-top:10px;
+  background:rgba(0,0,0,.55);
+  border-radius:14px;
+  padding:10px 12px;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  box-shadow:0 0 15px rgba(168,85,247,.4);
+
+  width:230px;
+  margin:auto;
+}
+
+.music-cover{
+  width:42px;height:42px;
+  border-radius:8px;
+  object-fit:cover;
+}
+
+.music-info{
+  width:148px;
+  flex:none;
+  text-align:left;
+  font-size:12px;
+}
+
+.song-name{
+  font-size:12px;
+  opacity:.95;
+  margin-bottom:4px;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+
+.bar{
+  display:flex;
+  align-items:center;
+  gap:5px;
+  font-size:10px;
+  opacity:.85;
+}
+
+#progress{
+  width:55px;
+  height:3px;
+  cursor:pointer;
+}
+
+#playBtn{
+  width:32px;height:32px;
+  border-radius:50%;
+  border:none;
+  background:white;
+  color:black;
+  font-size:14px;
+  cursor:pointer;
+}
+
+/* ===== PARTICLES ===== */
+.particle{
+  position:fixed;
+  width:3px;height:3px;
+  background:rgba(168,85,247,.9);
+  border-radius:50%;
+  box-shadow:0 0 8px rgba(168,85,247,1);
+  animation:float linear infinite;
+}
+@keyframes float{
+  from{transform:translateY(110vh);opacity:0}
+  20%{opacity:1}
+  to{transform:translateY(-10vh);opacity:0}
+}
+</style>
+</head>
+<body>
+
+<!-- INTRO -->
+<div id="intro"><h1>CLICK TO ENTER</h1></div>
+
+<!-- VIDEO BACKGROUND -->
+<video autoplay loop muted playsinline>
+  <source src="bg.mp4" type="video/mp4">
+</video>
+<div class="overlay"></div>
+
+<!-- MAIN -->
+<div class="container">
+  <div class="card" id="card">
+    <img src="anh.jpg" class="avatar">
+    <h1>Quang Thai</h1>
+
+    <div class="social">
+      <a href="https://www.facebook.com/qthai1110"><i class="fab fa-facebook"></i></a>
+      <a href="https://www.tiktok.com/@klein111008?lang=vi-VN"><i class="fab fa-tiktok"></i></a>
+      <a href="https://discord.gg/tPvah24UQz"><i class="fab fa-discord"></i></a>
+    </div>
+
+    <div class="music-box">
+      <img src="cover.jpg" class="music-cover">
+
+      <div class="music-info">
+        <div class="song-name">TÂM TRÍ LANG THANG (ZANG REMIX)</div>
+        <div class="bar">
+          <span id="current">0:00</span>
+          <input type="range" id="progress" value="0">
+          <span id="duration">0:00</span>
+        </div>
+      </div>
+
+      <button id="playBtn">▶</button>
+    </div>
+  </div>
+</div>
+
+<audio id="music" src="music.mp3"></audio>
+
+<script>
+const intro = document.getElementById("intro");
+const music = document.getElementById("music");
+const playBtn = document.getElementById("playBtn");
+const progress = document.getElementById("progress");
+const current = document.getElementById("current");
+const duration = document.getElementById("duration");
+
+/* ===== CLICK INTRO = AUTO PLAY ===== */
+intro.onclick = () => {
+  intro.style.display = "none";
+  music.volume = 0.7;
+  music.play();
+  playBtn.textContent = "⏸";
+};
+
+/* ===== MUSIC ===== */
+function formatTime(sec){
+  let m=Math.floor(sec/60);
+  let s=Math.floor(sec%60);
+  if(s<10)s="0"+s;
+  return m+":"+s;
+}
+
+playBtn.onclick=()=>{
+  if(music.paused){
+    music.play();
+    playBtn.textContent="⏸";
+  }else{
+    music.pause();
+    playBtn.textContent="▶";
+  }
+};
+
+music.addEventListener("loadedmetadata",()=>{
+  duration.textContent=formatTime(music.duration);
+  progress.max=Math.floor(music.duration);
+});
+
+music.addEventListener("timeupdate",()=>{
+  progress.value=music.currentTime;
+  current.textContent=formatTime(music.currentTime);
+});
+
+progress.oninput=()=>{ music.currentTime=progress.value; };
+
+/* ===== PARTICLES ===== */
+function particle(){
+  const p=document.createElement("div");
+  p.className="particle";
+  p.style.left=Math.random()*innerWidth+"px";
+  p.style.animationDuration=(6+Math.random()*10)+"s";
+  document.body.appendChild(p);
+  setTimeout(()=>p.remove(),15000);
+}
+setInterval(particle,120);
+
+/* ===== PARALLAX ===== */
+const card=document.getElementById("card");
+document.addEventListener("mousemove",e=>{
+  let x=(innerWidth/2 - e.clientX)/30;
+  let y=(innerHeight/2 - e.clientY)/30;
+  card.style.transform=`rotateY(${x}deg) rotateX(${y}deg)`;
+});
+</script>
+</body>
+</html>
